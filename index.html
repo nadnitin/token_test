@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ganya's Secure Token Generator</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f4f9; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        h2 { color: #333; margin-bottom: 1.5rem; }
+        input { width: 100%; padding: 12px; margin-bottom: 1.2rem; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 1rem; }
+        button { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        #result { margin-top: 1.5rem; padding: 12px; background: #e9ecef; border-radius: 6px; word-break: break-all; font-family: monospace; font-weight: bold; color: #d63384; display: none; }
+        .copy-btn { margin-top: 10px; background-color: #28a745; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Token Generator</h2>
+    <input type="text" id="sapcode" placeholder="Enter SAPCODE (e.g. 0123)" autocomplete="off">
+    <button onclick="generateToken()">Generate Token</button>
+    
+    <div id="result"></div>
+    <button id="copyBtn" class="copy-btn" onclick="copyToken()">Copy to Clipboard</button>
+</div>
+
+<script>
+    function generateToken() {
+        const sap = document.getElementById('sapcode').value.trim();
+        const resultDiv = document.getElementById('result');
+        const copyBtn = document.getElementById('copyBtn');
+
+        if (!sap) {
+            alert("Please enter a SAPCODE");
+            return;
+        }
+
+        // 1. Encode SAPCODE (0->A, 1->B, 2->C...)
+        let encoded = "";
+        for (let i = 0; i < sap.length; i++) {
+            let char = sap[i];
+            if (char >= '0' && char <= '9') {
+                // Convert digit to corresponding letter
+                encoded += String.fromCharCode(parseInt(char) + 65);
+            }
+        }
+
+        // 2. Get Current Epoch Time
+        const epoch = Math.floor(Date.now() / 1000);
+
+        // 3. Combine: Encoded + Epoch
+        const finalToken = encoded + epoch;
+
+        // Display Result
+        resultDiv.innerText = finalToken;
+        resultDiv.style.display = 'block';
+        copyBtn.style.display = 'block';
+    }
+
+    function copyToken() {
+        const token = document.getElementById('result').innerText;
+        navigator.clipboard.writeText(token).then(() => {
+            alert("Token copied to clipboard!");
+        });
+    }
+</script>
+
+</body>
+</html>
